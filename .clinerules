@@ -1,0 +1,13 @@
+# Evolution Go — referência (Cline / Roo Code)
+
+Ao integrar/depurar **Evolution Go** (API REST de WhatsApp em Go + whatsmeow, da Evolution Foundation),
+use a base em `reference/*.md` (mapa em `SKILL.md`, índice em `AGENTS.md`). Leia o arquivo do domínio antes
+de montar payloads.
+
+Pegadinhas essenciais:
+- Projeto SEPARADO da Evolution API (Node/Baileys) e da WUZAPI — rotas e payloads próprios.
+- Auth: header `apikey`. Gestão de instância = `GLOBAL_API_KEY`; resto = o `apikey` É o token da instância (sem `:instanceId` na URL).
+- Rotas reais: `/send/text`, `/send/media`, `/message/react` (não `/message/sendText/{instance}`).
+- Envelope: sucesso `{ "message":"success", "data": … }`; erro `{ "error":"…" }`. Health `GET /server/ok`. Licença: 503 até ativar.
+- Webhook: `{ event, data, instanceToken, instanceId, instanceName }`; `data` PascalCase whatsmeow; mídia em `data.Message.base64` (ou `mediaUrl` com MinIO).
+- Cobre v0.7.2 (passkey/WebAuthn). O código-fonte é a verdade.

@@ -1,0 +1,27 @@
+---
+description: Evolution Go — REST API de WhatsApp em Go (Gin + whatsmeow), da Evolution Foundation. Rotas, auth, envio, webhooks/eventos, passkey (WebAuthn), conexão/reconexão, deploy. Use ao integrar/depurar Evolution Go (evolution-foundation/evolution-go), distinto da Evolution API (Node) e da WUZAPI.
+globs:
+alwaysApply: false
+---
+
+# Evolution Go — referência
+
+Ao trabalhar com **Evolution Go**, use a base de conhecimento em `reference/*.md` (e o mapa em
+[`SKILL.md`](mdc:SKILL.md)). **Abra o arquivo do domínio** antes de montar payloads — os campos exatos,
+json tags e pegadinhas estão lá.
+
+Índice: [`reference/instances.md`](mdc:reference/instances.md) ·
+[`connection-states.md`](mdc:reference/connection-states.md) · [`passkey.md`](mdc:reference/passkey.md) ·
+[`messages.md`](mdc:reference/messages.md) · [`interactive.md`](mdc:reference/interactive.md) ·
+[`chat-ops.md`](mdc:reference/chat-ops.md) · [`user-profile.md`](mdc:reference/user-profile.md) ·
+[`groups.md`](mdc:reference/groups.md) · [`newsletter-labels.md`](mdc:reference/newsletter-labels.md) ·
+[`webhooks-events.md`](mdc:reference/webhooks-events.md) · [`deploy-config.md`](mdc:reference/deploy-config.md) ·
+[`recipes.md`](mdc:reference/recipes.md).
+
+## Pegadinhas essenciais
+- Projeto **SEPARADO** da Evolution API (Node/Baileys) e da WUZAPI — rotas/payloads próprios.
+- Auth: header `apikey`. Gestão de instância = `GLOBAL_API_KEY`; resto = **o `apikey` é o token da instância** (sem `:instanceId` na URL).
+- Rotas reais: `/send/text`, `/send/media`, `/message/react` (não `/message/sendText/{instance}`).
+- Envelope: sucesso `{message:"success", data}`; erro `{error:"…"}`. Health `GET /server/ok`. Licença: 503 até ativar.
+- Webhook: `{event, data, instanceToken, instanceId, instanceName}`; `data` PascalCase whatsmeow; mídia em `data.Message.base64` (ou `mediaUrl` com MinIO).
+- Cobre v0.7.2 (passkey/WebAuthn). **Código-fonte é a verdade.**

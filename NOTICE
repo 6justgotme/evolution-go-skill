@@ -1,0 +1,26 @@
+Evolution Go — AI Agent Skill (unofficial community reference)
+==============================================================
+
+This is an UNOFFICIAL, community-made reference/knowledge pack for the Evolution Go
+project. It is NOT affiliated with, endorsed by, or maintained by the Evolution
+Foundation.
+
+The documentation in this repository describes, summarizes, and quotes small portions
+(struct definitions, route declarations, config keys) of:
+
+    evolution-foundation/evolution-go
+    https://github.com/evolution-foundation/evolution-go
+    Licensed under the Apache License, Version 2.0.
+
+Those upstream portions remain under their original Apache-2.0 license and copyright
+(© Evolution Foundation). This reference pack (the original prose, tables, examples and
+integration guides written for it) is licensed under the MIT License — see LICENSE.
+
+"Evolution", "Evolution Go" and "Evolution Foundation" are trademarks of Evolution
+Foundation. They are used here only for identification/reference purposes; no
+sponsorship or affiliation is implied.
+
+Third-party: the underlying WhatsApp library is whatsmeow (go.mau.fi/whatsmeow) by
+Tulir Asokan, licensed under MIT.
+
+Coverage: Evolution Go v0.7.2.

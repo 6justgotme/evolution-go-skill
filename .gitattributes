@@ -1,0 +1,2 @@
+# Normaliza quebras de linha (LF) para consistência multiplataforma
+* text=auto eol=lf
