@@ -4,7 +4,7 @@
 
 Uma **skill de agente de IA** pronta pra usar sobre a **Evolution Go** — a API REST de WhatsApp em **Go
 (Gin + whatsmeow)** da Evolution Foundation. Foi **extraída do código-fonte** (não da doc de marketing),
-cobre a **v0.7.2** (com pareamento por **passkey/WebAuthn**), e transforma o conhecimento da API num pacote
+cobre a **v0.7.3** (com pareamento por **passkey/WebAuthn**), e transforma o conhecimento da API num pacote
 que o seu assistente de código consulta sob demanda — sem gastar token e tempo reaprendendo a Evo Go a cada
 sessão.
 
@@ -65,7 +65,7 @@ interessam. É tudo markdown — funciona em qualquer lugar.
 
 ## Cobertura
 
-Evolution Go **v0.7.2**. Inclui: instâncias e conexão (QR, pairing code, **passkey/WebAuthn**), gestão de
+Evolution Go **v0.7.3**. Inclui: instâncias e conexão (QR, pairing code, **passkey/WebAuthn**), gestão de
 estado de conexão (quedas/reconexão), envio (texto/mídia/áudio/enquete/sticker/localização/contato/status,
 botões incl. PIX, listas, carrossel), operações de mensagem/chat, usuário/perfil/privacidade, grupos e
 comunidades, newsletters e labels, webhooks + catálogo completo de eventos e payloads, transportes

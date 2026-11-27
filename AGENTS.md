@@ -6,7 +6,7 @@
 Este repositório é uma **skill / pacote de conhecimento** sobre a **Evolution Go** — API REST
 multi-instância de WhatsApp escrita em **Go (Gin + whatsmeow)**, da Evolution Foundation
 ([`evolution-foundation/evolution-go`](https://github.com/evolution-foundation/evolution-go)). Cobre a
-**v0.7.2** (inclui pareamento por **passkey/WebAuthn**). Conteúdo extraído do **código-fonte** — quando a
+**v0.7.3** (inclui pareamento por **passkey/WebAuthn**). Conteúdo extraído do **código-fonte** — quando a
 doc oficial diverge do código, vale o código.
 
 ## Como usar esta referência
@@ -18,7 +18,7 @@ aprofunde no arquivo certo:
 |--------|---------|
 | Instâncias, QR, pairing code, proxy, advanced settings | [reference/instances.md](reference/instances.md) |
 | Estados de conexão, quedas, reconexão sem perder a instância | [reference/connection-states.md](reference/connection-states.md) |
-| Pareamento por **passkey/WebAuthn** (v0.7.2) | [reference/passkey.md](reference/passkey.md) |
+| Pareamento por **passkey/WebAuthn** (v0.7.2+) | [reference/passkey.md](reference/passkey.md) |
 | Envio: texto, link, mídia, áudio, enquete, sticker, localização, contato, status | [reference/messages.md](reference/messages.md) |
 | Interativos: botões (incl. PIX), listas, carrossel, resultado de enquete | [reference/interactive.md](reference/interactive.md) |
 | Operações de mensagem/chat (react, presença, markread, editar, deletar…) | [reference/chat-ops.md](reference/chat-ops.md) |

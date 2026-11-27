@@ -16,15 +16,15 @@ description: >-
   "whatsapp go", "whatsmeow", "GLOBAL_API_KEY", "apikey token instancia", "/send/text", "/send/media",
   "/instance/create", "/instance/pair", "/server/ok", "pairing code go", "QR code evolution go", "botao pix whatsapp",
   "estado de conexao", "instancia caiu", "reconectar whatsapp", "/instance/reconnect", "Disconnected", "LoggedOut",
-  "CONNECT_ON_STARTUP", "auto-reconnect", "manter sessao whatsapp", "passkey", "WebAuthn", "PASSKEY_PUBLIC_URL",
-  "passkey-helper", "shortcake", "CRSC", "chave de acesso whatsapp", "EVOLUTION_OPERATOR_EMAIL", "v0.7.2",
+  "CONNECT_ON_STARTUP", "Client outdated", "405 evolution go", "evolution go nao conecta", "blocklist", "auto-reconnect", "manter sessao whatsapp", "passkey", "WebAuthn", "PASSKEY_PUBLIC_URL",
+  "passkey-helper", "shortcake", "CRSC", "chave de acesso whatsapp", "EVOLUTION_OPERATOR_EMAIL", "v0.7.2", "v0.7.3", "multi-tenant whatsapp", "uma instancia por cliente",
   "/passkey-ceremony", "/message/markplayed", "/group/settings",
   "BUTTON_CLICK", "newsletter whatsapp", "evolution foundation", "manager evolution go", "licenca evolution go".
 ---
 
 # Evolution Go — REST API para WhatsApp (Go + whatsmeow)
 
-API REST **multi-instância** para WhatsApp escrita em **Go 1.24+** (framework **Gin**), sobre a lib
+API REST **multi-instância** para WhatsApp escrita em **Go** (build exige **Go 1.26** desde 0.7.3; framework **Gin**), sobre a lib
 [whatsmeow](https://github.com/tulir/whatsmeow) (WhatsApp multi-device). Mantida pela **Evolution
 Foundation**. Cada conexão = uma **instância**, identificada por `name` e protegida por um `token`
 (que É a `apikey` daquela instância — veja Autenticação).
@@ -41,7 +41,8 @@ Foundation**. Cada conexão = uma **instância**, identificada por `name` e prot
 
 - **Repo:** https://github.com/evolution-foundation/evolution-go · módulo Go `github.com/evolution-foundation/evolution-go` (renomeado de `EvolutionAPI/*` em 0.7.2)
 - **Docs:** https://docs.evolutionfoundation.com.br/evolution-go · **Wiki no repo:** `docs/wiki/`
-- **Imagem Docker:** `evoapicloud/evolution-go` · **Versão de referência desta skill:** **v0.7.2** (arquivo `VERSION`). Desde 0.7.2 usa o **whatsmeow oficial** (`go.mau.fi/whatsmeow`), sem fork.
+- **Imagem Docker:** `evoapicloud/evolution-go` · **Versão de referência desta skill:** **v0.7.3** (arquivo `VERSION`, lançada 2026-11-12). Desde 0.7.2 usa o **whatsmeow oficial** (`go.mau.fi/whatsmeow`), sem fork.
+- **Rotas/DTOs não mudaram de 0.7.2 → 0.7.3** (`routes.go` idêntico). A 0.7.3 é correção crítica + 1 mudança de resposta (blocklist) — ver "Novidades 0.7.3" abaixo.
 - **Base URL** = host do deploy na porta `SERVER_PORT` (default **8080**). Rotas na raiz, ex.: `POST {baseUrl}/send/text`.
 - **Swagger UI:** `{baseUrl}/swagger/index.html` · **Manager (painel React):** `{baseUrl}/manager`.
 
@@ -99,6 +100,9 @@ O campo se chama **`number`** (aceita **string OU array de strings**). Um middle
 - **Licença obrigatória:** ao subir pela 1ª vez, os endpoints retornam **503** até você ativar a licença
   pelo **Manager** (`{baseUrl}/manager/login`): informe a API URL + `GLOBAL_API_KEY` e conclua o registro.
   Estado persiste no banco (`runtime_configs`); heartbeats mantêm ativo. Detalhes em [deploy-config.md](reference/deploy-config.md).
+- **`Client outdated (405)` = versão velha.** Desde **2026-11-02** o WhatsApp recusa a versão de cliente que a 0.7.2
+  manda: TODA instância cai e não reconecta. Correção: subir para **`evoapicloud/evolution-go:0.7.3`** (ou build próprio
+  com whatsmeow `54038813c47f`+). Sessões pareadas voltam **sem novo QR**. Se ver 405 nos logs, atualize a imagem antes de mexer em qualquer outra coisa.
 - **Conexão / quedas / reconexão:** o auto-reconnect do whatsmeow é **desligado**; quedas transitórias
   (`Disconnected`) **se auto-curam**, mas `ConnectFailure`/`LoggedOut` não. A sessão vive no **auth DB** —
   nunca use `logout`/`delete` se quer manter a instância. Guia completo: [connection-states.md](reference/connection-states.md).
@@ -173,15 +177,42 @@ curl -X POST {baseUrl}/instance/connect -H "apikey: MEU_TOKEN_SECRETO" -H "Conte
 curl {baseUrl}/instance/qr -H "apikey: MEU_TOKEN_SECRETO"
 # 3b. OU pareamento por código (em vez de QR):
 curl -X POST {baseUrl}/instance/pair -H "apikey: MEU_TOKEN_SECRETO" -H "Content-Type: application/json" \
-  -d '{ "number": "5511999999999" }'
+  -d '{ "phone": "5511999999999" }'   # campo é "phone" (PairStruct), NÃO "number". Rode connect ANTES.
+# Resposta: { "data": { "PairingCode": "ABCD1234" } }  (P maiúsculo). Vazio = falha → retry.
 
-# 4. Conferir estado
+# 4. Conferir estado → data = { Connected, LoggedIn, Name } (PascalCase)
 curl {baseUrl}/instance/status -H "apikey: MEU_TOKEN_SECRETO"
 
 # 5. Enviar texto
 curl -X POST {baseUrl}/send/text -H "apikey: MEU_TOKEN_SECRETO" -H "Content-Type: application/json" \
   -d '{ "number": "5511999999999", "text": "olá mundo" }'
 ```
+
+## Novidades 0.7.3 (2026-11-12) — o que muda para quem integra
+
+- **Fix `Client outdated (405)`** (ver Saúde acima): obrigatório atualizar; sem mudança de config.
+- **Fim do vazamento de conexões Postgres:** até 0.7.2 cada connect/reconnect abria um pool novo no
+  `POSTGRES_AUTH_DB` e nunca fechava (instância que cai e volta muito esgotava o banco). 0.7.3 usa um único
+  auth container (pool 25 abertas / 5 ociosas). Um `CONNECTION LIMIT` posto no role do banco pode ficar.
+- **Upgrade do auth store com prazo de 60s** (não trava mais todo `StartClient` atrás de um banco que aceita TCP e não responde).
+- **⚠️ BREAKING — blocklist:** `data` de `POST /user/block`, `POST /user/unblock` e `GET /user/blocklist` agora é
+  `{ AddressingMode, DHash, Items: [ { LID, PN, Active } ] }` — **`JIDs` não existe mais**. Bloquear número sem LID no
+  WhatsApp agora **retorna erro**. Detalhe em [user-profile.md](reference/user-profile.md).
+- Migração do store whatsmeow para schema v16 (2 colunas novas) no boot — compatível para voltar à 0.7.2.
+- Build do fonte exige **Go 1.26** (Docker usa `golang:1.26.10-alpine`).
+
+## Padrão multi-cliente (uma instância por cliente)
+
+Receita comum para SaaS que dá um WhatsApp para cada cliente:
+1. `POST /instance/create` (GLOBAL_API_KEY) com `advancedSettings: { ignoreGroups: true, ignoreStatus: true, alwaysOnline: false, rejectCall: false }` quando o bot só atende conversas individuais.
+2. `POST /instance/connect` (token da instância) com o `webhookUrl` **daquele cliente** + `subscribe: ["MESSAGE","CONNECTION","QRCODE"]` — o webhook é **por instância**, definido no connect (não precisa de webhook global).
+3. QR via `GET /instance/qr` (PNG base64 **cru**; no webhook QRCODE vem como **data URI**) ou `POST /instance/pair` com `{ phone }`.
+4. Estado: `GET /instance/status` → `data.Connected` / `data.LoggedIn`. Envio: `/send/text`, `/send/media` (`type: "image"`, `url`, `caption`). Mídia recebida: `POST /message/downloadmedia` → `data.base64`.
+5. Cancelamento: `DELETE /instance/logout` (apaga a sessão).
+
+- Separe a Evolution do seu próprio número (prospecção/vendas) da Evolution dos clientes: uma queda ou ban não derruba a outra.
+- Guarde `GLOBAL_API_KEY` e tokens em variáveis de ambiente, nunca no código nem em skills.
+- Antes de atualizar a imagem: backup do banco, anote a tag atual para rollback, use tag fixa.
 
 ## Convenções desta skill
 

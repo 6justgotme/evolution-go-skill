@@ -11,5 +11,5 @@ Pegadinhas que evitam a maioria dos erros:
 - Envelope: sucesso `{ "message":"success", "data": … }`; erro `{ "error":"…" }`. Health: `GET /server/ok`. Licença obrigatória (503 até ativar).
 - Webhook: `{ event, data, instanceToken, instanceId, instanceName }`; `data` em PascalCase do whatsmeow (`Info`, `Message`); mídia em `data.Message.base64` (ou `mediaUrl` com MinIO).
 
-Cobre a v0.7.2 (inclui passkey/WebAuthn — ver `reference/passkey.md`). **O código-fonte é a verdade.**
+Cobre a v0.7.3 (inclui passkey/WebAuthn — ver `reference/passkey.md`). **O código-fonte é a verdade.**
 Índice completo em `AGENTS.md`.

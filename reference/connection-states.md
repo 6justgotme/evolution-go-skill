@@ -145,6 +145,8 @@ quedas e restarts.
   `!IsConnected()` → erro `client disconnected`. É chamado por quase toda rota (status/send/etc.), então a
   **primeira chamada após um restart pode custar ~2s ou falhar** — basta repetir.
 - **Limite de QR:** `QRCODE_MAX_COUNT` (default 5) regenerações sem leitura → desiste (`QRTimeout`, kill).
+- **`Client outdated (405)` (2026-11-02+):** se TODAS as instâncias caem juntas e não voltam, com 405 nos logs,
+  não é problema de sessão: a versão do cliente ficou velha. Suba a imagem para **0.7.3+**; não faça logout/novo QR.
 - **Pareamento em 0.7.2:** o QR passou a consumir `events.QR` direto (não `GetQRChannel`), então o
   **socket fica vivo durante todo o pareamento**; a **rotação de QR pausa** enquanto há uma cerimônia de
   **passkey** ativa (`ceremony.Store.HasActiveByInstance()`), pra não derrubar o cliente no meio. Também:

@@ -6,7 +6,7 @@ Rotas do **próprio dono da instância** (perfil, privacidade, contatos, bloquei
 >
 > **Envelope:** sucesso = HTTP **200** `{"message":"success","data": <...>}`. Erro = `{"error":"<mensagem string>"}` (string única, não array). Veja também [instances.md](instances.md) e o SKILL.md.
 >
-> **Nota de nomenclatura:** o `data` de várias rotas vem de structs Go com **PascalCase** nas chaves JSON (`Users`, `Jid`, `Found`, `VerifiedName`, `IsInWhatsapp`, `DHash`, `JIDs`…), porque não têm `json` tag explícita. Já os **bodies de request** usam camelCase (`number`, `formatJid`, `groupAdd`…). Não confunda: request camelCase, várias respostas PascalCase. **Exceção:** o `data` de `/user/avatar` vem de `types.ProfilePictureInfo`, que **tem** `json` tags **minúsculas** (`url`, `id`, `type`, `direct_path`, `hash`) — não é PascalCase.
+> **Nota de nomenclatura:** o `data` de várias rotas vem de structs Go com **PascalCase** nas chaves JSON (`Users`, `Jid`, `Found`, `VerifiedName`, `IsInWhatsapp`, `DHash`, `Items`…), porque não têm `json` tag explícita. Já os **bodies de request** usam camelCase (`number`, `formatJid`, `groupAdd`…). Não confunda: request camelCase, várias respostas PascalCase. **Exceção:** o `data` de `/user/avatar` vem de `types.ProfilePictureInfo`, que **tem** `json` tags **minúsculas** (`url`, `id`, `type`, `direct_path`, `hash`) — não é PascalCase.
 
 ## Conexão sob demanda (vale para TODAS as rotas)
 
@@ -208,7 +208,13 @@ curl -X POST {baseUrl}/user/privacy -H "apikey: {apikey}" -H "Content-Type: appl
 
 Auth. `block`/`unblock` usam struct `BlockStruct` `{ number: string }` (só `number`, obrigatório; vazio → **400** `phone number is required`; inválido → **500** `invalid phone number`). Chamam `client.UpdateBlocklist(jid, Block|Unblock)`. `blocklist` é `GET` sem body → `client.GetBlocklist()`.
 
-**Resposta (`data`)** dos três = `types.Blocklist` (PascalCase, **sem json tags**). A struct do whatsmeow tem **apenas 2 campos**: `DHash` (string) e `JIDs` (`[]JID` — a lista COMPLETA de bloqueados após a operação). **Não existe** `PrevDHash`, nem `Modifications[]`, nem `{JID, Action}` — o `block`/`unblock` devolve o mesmo shape do `blocklist` (a lista inteira atualizada, não um diff).
+**Resposta (`data`)** dos três = `types.Blocklist` (PascalCase, **sem json tags**).
+
+> ⚠️ **Mudou na 0.7.3 (breaking).** Com o whatsmeow novo a struct passou a ser
+> `{ AddressingMode, DHash, Items: [ { LID, PN, Active } ] }`. **`JIDs` foi removido** — leia `Items[].PN`
+> (número) e/ou `Items[].LID`. Bloquear um número que **não tem LID** no WhatsApp agora **retorna erro**.
+> Até a 0.7.2 era `{ DHash, JIDs: [] }`. Em ambas, `block`/`unblock` devolvem a lista COMPLETA atualizada (não um diff);
+> não existe `PrevDHash` nem `Modifications[]` na resposta.
 
 ```bash
 # bloquear
@@ -219,9 +225,12 @@ curl -X POST {baseUrl}/user/unblock -H "apikey: {apikey}" -H "Content-Type: appl
 curl {baseUrl}/user/blocklist -H "apikey: {apikey}"
 ```
 ```json
+// 0.7.3+
 { "message": "success", "data": {
+  "AddressingMode": "lid",
   "DHash": "abc123",
-  "JIDs": [ "5511999999999@s.whatsapp.net", "5511888888888@s.whatsapp.net" ] } }
+  "Items": [ { "LID": "123456789@lid", "PN": "5511999999999@s.whatsapp.net", "Active": true } ] } }
+// 0.7.2 e antes: { "DHash": "abc123", "JIDs": [ "5511999999999@s.whatsapp.net" ] }
 ```
 
 > **Pegadinha de nome.** O handler `UnblockContact` chama `userService.UnlockContact` (nome do método no serviço é **`UnlockContact`**, não `UnblockContact`). É só o nome interno; a rota HTTP é `/user/unblock` e o comportamento é desbloquear. Não afeta o consumidor.
@@ -266,7 +275,7 @@ curl -X POST {baseUrl}/user/profileStatus -H "apikey: {apikey}" -H "Content-Type
 
 ## Pegadinhas (resumo)
 
-- **`data` em PascalCase** na maioria das respostas (`Users`, `Jid`, `IsInWhatsapp`, `DHash`, `JIDs`, `GroupAdd`…). Request é camelCase. Não faça `data.users` no cliente — é `data.Users`. **Exceção:** `/user/avatar` (`types.ProfilePictureInfo`) vem em minúsculas (`url`, `id`, `type`, `direct_path`, `hash`).
+- **`data` em PascalCase** na maioria das respostas (`Users`, `Jid`, `IsInWhatsapp`, `DHash`, `Items`, `GroupAdd`…). Request é camelCase. Não faça `data.users` no cliente — é `data.Users`. **Exceção:** `/user/avatar` (`types.ProfilePictureInfo`) vem em minúsculas (`url`, `id`, `type`, `direct_path`, `hash`).
 - **`block`/`unblock`/`blocklist` devolvem `types.Blocklist` = `{ DHash, JIDs[] }`** — a lista completa de bloqueados, NÃO um diff (`Modifications`/`Action`/`PrevDHash` não existem).
 - **`/user/info` e `/user/check` recebem `number` como ARRAY**; `/user/avatar`, `/user/block`, `/user/unblock` recebem `number` como **string**.
 - **`/user/check` faz retry automático** com `formatJid=false` quando `true` não acha — prefira o `RemoteJID` da resposta para enviar.

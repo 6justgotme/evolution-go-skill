@@ -10,4 +10,4 @@ Pegadinhas essenciais:
 - Rotas reais: `/send/text`, `/send/media`, `/message/react` (não `/message/sendText/{instance}`).
 - Envelope: sucesso `{ "message":"success", "data": … }`; erro `{ "error":"…" }`. Health `GET /server/ok`. Licença: 503 até ativar.
 - Webhook: `{ event, data, instanceToken, instanceId, instanceName }`; `data` PascalCase whatsmeow; mídia em `data.Message.base64` (ou `mediaUrl` com MinIO).
-- Cobre v0.7.2 (passkey/WebAuthn). O código-fonte é a verdade.
+- Cobre v0.7.3 (passkey/WebAuthn). O código-fonte é a verdade.

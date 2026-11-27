@@ -13,4 +13,4 @@ Essencial:
 - Auth: header `apikey` = `GLOBAL_API_KEY` (gestão de instância) ou **token da instância** (resto; sem `:instanceId` na URL).
 - Rotas: `/send/text`, `/send/media`, `/message/react`. Envelope: `{message:"success", data}` / `{error}`. Health `GET /server/ok`. Licença: 503 até ativar.
 - Webhook: `{event, data, instanceToken, instanceId, instanceName}`, `data` PascalCase whatsmeow, mídia em `data.Message.base64` (ou `mediaUrl` com MinIO).
-- v0.7.2 (passkey/WebAuthn: `reference/passkey.md`). Código-fonte é a verdade.
+- v0.7.3 (passkey/WebAuthn: `reference/passkey.md`). Código-fonte é a verdade.

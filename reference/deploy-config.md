@@ -1,6 +1,6 @@
 # Deploy, configuração, env vars, licença, storage e erros (Evolution Go)
 
-Tudo de infraestrutura do **Evolution Go** (v0.7.2): variáveis de ambiente, os DOIS bancos
+Tudo de infraestrutura do **Evolution Go** (v0.7.3): variáveis de ambiente, os DOIS bancos
 Postgres, Docker/Compose/Swarm, o **fluxo de licença** (503 até ativar), storage de mídia
 MinIO/S3, telemetria, CORS, erros e FAQ. **Código-fonte é a verdade** — onde `.env.example` /
 wiki divergirem do que `config.go`/`env.go` realmente lêem, o código vence e a divergência está
@@ -261,7 +261,13 @@ Para Docker Swarm + Traefik. Volumes/rede `external`. Labels Traefik:
 | `make migrate-up` / `migrate-down` | Só rodam se existir dir `migrations/` (normalmente não). |
 | `make status` | `curl http://localhost:4000/health` — **cuidado:** `/health` não está na allowlist do gate de licença (§7); a rota de health confirmada é `GET /server/ok`. |
 
-Versão é lida do arquivo `VERSION` (fallback ldflags). Atual: **`0.7.2`**.
+Versão é lida do arquivo `VERSION` (fallback ldflags). Atual: **`0.7.3`** (2026-11-12).
+
+> **0.7.3 — atualização obrigatória.** Desde 2026-11-02 o WhatsApp recusa o cliente da 0.7.2 com
+> **`Client outdated (405)`** (todas as instâncias caem). Use `evoapicloud/evolution-go:0.7.3`; sessões voltam sem novo QR.
+> Também corrige o **vazamento de conexões** no `POSTGRES_AUTH_DB` (cada connect/reconnect abria um pool novo):
+> agora é um pool único (25 abertas / 5 ociosas). O store whatsmeow migra para schema v16 no boot (reversível p/ 0.7.2).
+> Build do fonte: **Go 1.26** (`golang:1.26.10-alpine`). **Prefira tag fixa (`:0.7.3`) a `:latest`** em produção.
 
 ---
 
